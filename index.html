@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="My Voice">
+  <meta name="theme-color" content="#f5f7f6">
+  <title>My Voice — AAC Board</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <link rel="apple-touch-icon" href="./icon.svg">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Sentence Strip -->
+    <header class="top-bar" role="banner">
+      <div class="sentence-strip" id="sentenceStrip" aria-live="polite" aria-label="Sentence strip">
+        <span class="strip-placeholder" id="stripPlaceholder">Tap a picture to speak or build a sentence</span>
+        <div class="strip-chips" id="stripChips"></div>
+      </div>
+
+      <div class="strip-actions">
+        <button type="button" class="action-btn btn-speak" id="speakBtn" aria-label="Speak sentence">
+          <span class="btn-icon" aria-hidden="true">🔊</span>
+          <span class="btn-label">Speak</span>
+        </button>
+        <button type="button" class="action-btn btn-secondary" id="backspaceBtn" aria-label="Remove last word" title="Backspace">
+          <span class="btn-icon" aria-hidden="true">⌫</span>
+          <span class="btn-label">Back</span>
+        </button>
+        <button type="button" class="action-btn btn-clear" id="clearBtn" aria-label="Clear sentence" title="Clear">
+          <span class="btn-icon" aria-hidden="true">✕</span>
+          <span class="btn-label">Clear</span>
+        </button>
+        <button type="button" class="parent-lock-btn" id="parentLockBtn" aria-label="Parent settings" title="Parent Settings (PIN: 1234)">
+          <span aria-hidden="true">🔒</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Live Smart Sentence Preview Banner (shown when sentence strip has words) -->
+    <div class="smart-preview" id="smartPreview" hidden>
+      <span id="smartPreviewText"></span>
+    </div>
+
+    <!-- Compact Fixed Sentence Starters Row -->
+    <section class="starters-row" id="startersRow" aria-label="Sentence starters"></section>
+
+    <!-- Main Communication Grid Area -->
+    <main class="board-main" id="boardMain">
+      <div class="board-subheader" id="boardSubheader">
+        <button type="button" class="back-home-btn" id="backHomeBtn" hidden>
+          <span aria-hidden="true">←</span> Home
+        </button>
+        <h1 class="category-title" id="categoryTitle">Home / Favorites</h1>
+        <div class="page-controls" id="pageControls" hidden>
+          <button type="button" class="page-btn" id="prevPageBtn" aria-label="Previous page">‹</button>
+          <span class="page-indicator" id="pageIndicator">1 / 2</span>
+          <button type="button" class="page-btn" id="nextPageBtn" aria-label="Next page">›</button>
+        </div>
+      </div>
+
+      <div class="card-grid grid-3x2" id="cardGrid" role="grid" aria-label="Communication cards"></div>
+    </main>
+
+    <!-- Bottom Fixed Category Navigation Bar -->
+    <nav class="category-nav" id="categoryNav" aria-label="Categories"></nav>
+  </div>
+
+  <!-- Parent PIN / Hold-to-Unlock Modal -->
+  <div class="modal-backdrop" id="pinModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="pinTitle">
+      <div class="modal-header">
+        <h2 id="pinTitle">Parent Access</h2>
+        <button type="button" class="modal-close" id="pinCloseBtn" aria-label="Close">✕</button>
+      </div>
+      <p class="modal-sub">Enter PIN (default <strong>1234</strong>) or press and hold the unlock button for 3 seconds.</p>
+      <div class="pin-dots" id="pinDots" aria-label="PIN digits entered">
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+      </div>
+      <div class="pin-error" id="pinError" hidden>Incorrect PIN. Try 1234.</div>
+      <div class="pin-pad" id="pinPad">
+        <button type="button" data-digit="1">1</button>
+        <button type="button" data-digit="2">2</button>
+        <button type="button" data-digit="3">3</button>
+        <button type="button" data-digit="4">4</button>
+        <button type="button" data-digit="5">5</button>
+        <button type="button" data-digit="6">6</button>
+        <button type="button" data-digit="7">7</button>
+        <button type="button" data-digit="8">8</button>
+        <button type="button" data-digit="9">9</button>
+        <button type="button" data-digit="clear" class="pin-fn">Clear</button>
+        <button type="button" data-digit="0">0</button>
+        <button type="button" data-digit="back" class="pin-fn">⌫</button>
+      </div>
+      <button type="button" class="hold-unlock-btn" id="holdUnlockBtn">
+        <span class="hold-fill" id="holdFill"></span>
+        <span class="hold-label" id="holdLabel">Hold 3s to Unlock</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Parent Starter Settings Drawer -->
+  <div class="modal-backdrop" id="settingsModal" hidden>
+    <div class="modal-card modal-settings" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <div class="modal-header">
+        <h2 id="settingsTitle">Parent Settings (Phase 1)</h2>
+        <button type="button" class="modal-close" id="settingsCloseBtn" aria-label="Close">✕</button>
+      </div>
+
+      <div class="setting-group">
+        <label class="setting-label">Grid Size</label>
+        <div class="segmented" id="gridSizeToggle" role="group" aria-label="Grid size">
+          <button type="button" data-grid="2x2">2×2 (4)</button>
+          <button type="button" data-grid="3x2" class="active">3×2 (6)</button>
+          <button type="button" data-grid="3x3">3×3 (9)</button>
+        </div>
+        <p class="setting-hint">Button positions never auto-rearrange when you switch.</p>
+      </div>
+
+      <div class="setting-group">
+        <label class="setting-label" for="voiceSelect">Voice (Apple / Browser TTS)</label>
+        <select id="voiceSelect" class="setting-select"></select>
+        <button type="button" class="test-voice-btn" id="testVoiceBtn">Test Voice</button>
+      </div>
+
+      <div class="setting-group">
+        <div class="setting-row">
+          <label class="setting-label" for="rateSlider">Speech Speed</label>
+          <span class="setting-val" id="rateValue">0.90×</span>
+        </div>
+        <input type="range" id="rateSlider" min="0.6" max="1.2" step="0.05" value="0.9">
+      </div>
+
+      <div class="setting-group">
+        <div class="setting-row">
+          <label class="setting-label" for="guardSlider">Repeat-Tap Guard</label>
+          <span class="setting-val" id="guardValue">0.4s</span>
+        </div>
+        <input type="range" id="guardSlider" min="0" max="1.0" step="0.1" value="0.4">
+        <p class="setting-hint">Prevents accidental double-taps from stuttering speech.</p>
+      </div>
+
+      <div class="setting-meta">
+        <span>Profile: <code id="metaProfile">child-default</code></span>
+        <span>Language: <code id="metaLang">en-US</code></span>
+        <span id="offlineStatus">Offline Ready</span>
+      </div>
+      <p class="setting-hint">Phase 2 will add custom photo upload, parent voice recording, card editing, and IndexedDB backup/restore.</p>
+    </div>
+  </div>
+
+  <script src="./data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
