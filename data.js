@@ -1,4 +1,4 @@
-// Future-proof AAC Data Model (Phase 1 Core MVP)
+// Future-proof AAC Data Model (Phase 1.1 Core MVP)
 // Designed so Phase 2 (photos/voice clips/IndexedDB), Phase 3 (Parent CRUD),
 // and Phase 4 (multi-language, visual schedules, First/Then, profiles) plug in cleanly.
 
@@ -34,7 +34,8 @@ window.AAC_DATA = {
     { id: "activities", emoji: "🌳", label: { "en-US": "Activities" },  order: 6 },
     { id: "feelings",   emoji: "😊", label: { "en-US": "Feelings" },    order: 7 },
     { id: "needs",      emoji: "💬", label: { "en-US": "Basic Needs" }, order: 8 },
-    { id: "extras",     emoji: "🏠", label: { "en-US": "Home Extras" }, order: 9 }
+    { id: "extras",     emoji: "🏠", label: { "en-US": "Home Extras" }, order: 9 },
+    { id: "phrases",    emoji: "🗣️", label: { "en-US": "Phrases" },     order: 10 }
   ],
 
   // Pinned fixed slots on Home / Favorites (never auto-rearranges!)
@@ -55,6 +56,7 @@ window.AAC_DATA = {
   // "adj"       -> "happy" / "hungry"
   // "person"    -> "Mom" / "Dad"
   // "noun_bare" -> direct word
+  // "phrase"    -> ready-to-speak full phrase
   cards: [
     // FOOD (10)
     { id: "food_banana",  categoryId: "food", slot: 0, emoji: "🍌", label: { "en-US": "Banana" },   speakText: { "en-US": "banana" },   grammar: "count",   article: "a" },
@@ -130,7 +132,15 @@ window.AAC_DATA = {
     { id: "ext_car",    categoryId: "extras", slot: 2, emoji: "🚙", label: { "en-US": "Car" },    speakText: { "en-US": "car" },    grammar: "count", article: "the" },
     { id: "ext_mom",    categoryId: "extras", slot: 3, emoji: "👩", label: { "en-US": "Mom" },    speakText: { "en-US": "Mom" },    grammar: "person" },
     { id: "ext_dad",    categoryId: "extras", slot: 4, emoji: "👨", label: { "en-US": "Dad" },    speakText: { "en-US": "Dad" },    grammar: "person" },
-    { id: "ext_music",  categoryId: "extras", slot: 5, emoji: "🎵", label: { "en-US": "Music" },  speakText: { "en-US": "music" },  grammar: "mass" }
+    { id: "ext_music",  categoryId: "extras", slot: 5, emoji: "🎵", label: { "en-US": "Music" },  speakText: { "en-US": "music" },  grammar: "mass" },
+
+    // PHRASES / DAILY ROUTINES (6 ready-to-speak single-tap phrases)
+    { id: "phr_bed",     categoryId: "phrases", slot: 0, emoji: "🛏️", label: { "en-US": "Go to bed" },         speakText: { "en-US": "Go to bed." },         singleText: { "en-US": "Go to bed" },         grammar: "phrase" },
+    { id: "phr_hands",   categoryId: "phrases", slot: 1, emoji: "🧼", label: { "en-US": "Wash your hands" },   speakText: { "en-US": "Wash your hands." },   singleText: { "en-US": "Wash your hands" },   grammar: "phrase" },
+    { id: "phr_teeth",   categoryId: "phrases", slot: 2, emoji: "🪥", label: { "en-US": "Brush your teeth" },  speakText: { "en-US": "Brush your teeth." },  singleText: { "en-US": "Brush your teeth" },  grammar: "phrase" },
+    { id: "phr_clothes", categoryId: "phrases", slot: 3, emoji: "👕", label: { "en-US": "Change my clothes" }, speakText: { "en-US": "Change my clothes." }, singleText: { "en-US": "Change my clothes" }, grammar: "phrase" },
+    { id: "phr_tired",   categoryId: "phrases", slot: 4, emoji: "🥱", label: { "en-US": "I am tired" },        speakText: { "en-US": "I am tired." },        singleText: { "en-US": "I am tired" },        grammar: "phrase" },
+    { id: "phr_phone",   categoryId: "phrases", slot: 5, emoji: "📱", label: { "en-US": "Give me phone" },     speakText: { "en-US": "Give me phone." },     singleText: { "en-US": "Give me phone" },     grammar: "phrase" }
   ],
 
   // Reserved for Phase 4 extensions
