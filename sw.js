@@ -1,9 +1,10 @@
-const CACHE_NAME = "aac-board-phase1-v2";
+const CACHE_NAME = "aac-board-phase2-v3";
 const ASSETS = [
   "./",
   "./index.html",
   "./styles.css",
   "./data.js",
+  "./db.js",
   "./app.js",
   "./manifest.json",
   "./icon.svg"

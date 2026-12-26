@@ -35,13 +35,26 @@
           <span class="btn-icon" aria-hidden="true">✕</span>
           <span class="btn-label">Clear</span>
         </button>
-        <button type="button" class="parent-lock-btn" id="parentLockBtn" aria-label="Parent settings" title="Parent Settings (PIN: 1234)">
-          <span aria-hidden="true">🔒</span>
+        <button type="button" class="parent-lock-btn" id="parentLockBtn" aria-label="Parent mode" title="Parent Mode (PIN: 1234)">
+          <span id="parentLockIcon" aria-hidden="true">🔒</span>
         </button>
       </div>
     </header>
 
-    <!-- Live Smart Sentence Preview Banner (shown when sentence strip has words) -->
+    <!-- Parent Edit Mode Bar (shown only while unlocked) -->
+    <div class="parent-bar" id="parentBar" hidden>
+      <div class="parent-bar-left">
+        <span class="parent-badge">Parent Mode</span>
+        <span class="parent-bar-hint">Tap any card to edit photo or voice</span>
+      </div>
+      <div class="parent-bar-actions">
+        <button type="button" class="pb-btn pb-primary" id="addCardBtn">+ Add Card</button>
+        <button type="button" class="pb-btn" id="openSettingsBtn">Settings</button>
+        <button type="button" class="pb-btn pb-done" id="exitParentBtn">Done Editing</button>
+      </div>
+    </div>
+
+    <!-- Live Smart Sentence Preview Banner -->
     <div class="smart-preview" id="smartPreview" hidden>
       <span id="smartPreviewText"></span>
     </div>
@@ -106,11 +119,11 @@
     </div>
   </div>
 
-  <!-- Parent Starter Settings Drawer -->
+  <!-- Parent Settings Drawer -->
   <div class="modal-backdrop" id="settingsModal" hidden>
     <div class="modal-card modal-settings" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
       <div class="modal-header">
-        <h2 id="settingsTitle">Parent Settings (Phase 1)</h2>
+        <h2 id="settingsTitle">Parent Settings</h2>
         <button type="button" class="modal-close" id="settingsCloseBtn" aria-label="Close">✕</button>
       </div>
 
@@ -125,7 +138,7 @@
       </div>
 
       <div class="setting-group">
-        <label class="setting-label" for="voiceSelect">Voice (Apple / Browser TTS)</label>
+        <label class="setting-label" for="voiceSelect">Fallback Voice (Apple / Browser TTS)</label>
         <select id="voiceSelect" class="setting-select"></select>
         <button type="button" class="test-voice-btn" id="testVoiceBtn">Test Voice</button>
       </div>
@@ -150,13 +163,103 @@
       <div class="setting-meta">
         <span>Profile: <code id="metaProfile">child-default</code></span>
         <span>Language: <code id="metaLang">en-US</code></span>
+        <span id="storageStatus">Storage: Initializing…</span>
         <span id="offlineStatus">Offline Ready</span>
       </div>
-      <p class="setting-hint">Phase 2 will add custom photo upload, parent voice recording, card editing, and IndexedDB backup/restore.</p>
+    </div>
+  </div>
+
+  <!-- Add / Edit Card Modal (Phase 2) -->
+  <div class="modal-backdrop" id="cardEditorModal" hidden>
+    <div class="modal-card modal-editor" role="dialog" aria-modal="true" aria-labelledby="editorTitle">
+      <div class="modal-header">
+        <h2 id="editorTitle">Add Card</h2>
+        <button type="button" class="modal-close" id="editorCloseBtn" aria-label="Close">✕</button>
+      </div>
+
+      <div class="editor-grid">
+        <div class="field-group">
+          <label class="setting-label" for="editLabel">Card Label</label>
+          <input type="text" id="editLabel" class="text-input" placeholder="e.g., Grandma's house" maxlength="32">
+        </div>
+
+        <div class="field-group">
+          <label class="setting-label" for="editSpeak">Spoken Phrase (optional)</label>
+          <input type="text" id="editSpeak" class="text-input" placeholder="Defaults to label">
+        </div>
+
+        <div class="field-row">
+          <div class="field-group">
+            <label class="setting-label" for="editCategory">Category</label>
+            <select id="editCategory" class="setting-select"></select>
+          </div>
+          <div class="field-group field-emoji">
+            <label class="setting-label" for="editEmoji">Emoji</label>
+            <input type="text" id="editEmoji" class="text-input emoji-input" placeholder="⭐" maxlength="4">
+          </div>
+        </div>
+
+        <label class="toggle-row">
+          <input type="checkbox" id="editPinned">
+          <span>Pin to Home / Favorites</span>
+        </label>
+
+        <!-- Photo Section -->
+        <div class="media-box">
+          <div class="setting-row">
+            <span class="setting-label">Custom Photo</span>
+            <button type="button" class="link-danger" id="removePhotoBtn" hidden>Remove</button>
+          </div>
+          <div class="photo-preview-row">
+            <div class="photo-preview" id="photoPreview">
+              <span id="photoPreviewEmoji">🖼️</span>
+              <img id="photoPreviewImg" alt="Card photo preview" hidden>
+            </div>
+            <div class="photo-buttons">
+              <label class="pb-btn file-btn">
+                📷 Take Photo
+                <input type="file" id="cameraInput" accept="image/*" capture="environment" hidden>
+              </label>
+              <label class="pb-btn file-btn">
+                🖼️ Choose from Photos
+                <input type="file" id="libraryInput" accept="image/*" hidden>
+              </label>
+              <span class="setting-hint">Auto-resized to max 512px JPEG for fast offline iPad storage.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Voice Recording Section -->
+        <div class="media-box">
+          <div class="setting-row">
+            <span class="setting-label">Parent Voice Recording</span>
+            <button type="button" class="link-danger" id="removeAudioBtn" hidden>Remove</button>
+          </div>
+          <p class="setting-hint" id="audioStatusText">No recording yet — falls back to Apple TTS voice.</p>
+          <div class="audio-controls">
+            <button type="button" class="pb-btn rec-btn" id="recordBtn">● Record</button>
+            <button type="button" class="pb-btn stop-btn" id="stopRecBtn" hidden>■ Stop (<span id="recTimer">0:00</span>)</button>
+            <button type="button" class="pb-btn" id="playRecBtn" hidden>▶ Play Preview</button>
+          </div>
+          <div class="rec-error" id="recError" hidden></div>
+        </div>
+      </div>
+
+      <div class="editor-error" id="editorError" hidden></div>
+
+      <div class="editor-footer">
+        <button type="button" class="pb-btn pb-danger" id="deleteCardBtn" hidden>Delete Card</button>
+        <button type="button" class="pb-btn" id="resetCardBtn" hidden>Reset to Default</button>
+        <div class="editor-footer-right">
+          <button type="button" class="pb-btn" id="cancelEditBtn">Cancel</button>
+          <button type="button" class="pb-btn pb-primary" id="saveCardBtn">Save Card</button>
+        </div>
+      </div>
     </div>
   </div>
 
   <script src="./data.js"></script>
+  <script src="./db.js"></script>
   <script src="./app.js"></script>
 </body>
 </html>
